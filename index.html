@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Web Photo Editor</title>
+    <meta name="description" content="A professional, offline-first photo editor for the web.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1C1B1F">
+</head>
+<body>
+
+    <!-- Hidden file input for opening images -->
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+
+    <!-- Main App Container -->
+    <div id="app-container">
+
+        <!-- Top App Bar -->
+        <header id="app-bar">
+            <div class="logo">PWP</div>
+            <div class="top-actions">
+                <button id="open-button">Open</button>
+                <button id="export-button">Export</button>
+            </div>
+            <div class="canvas-actions">
+                <button id="zoom-out-button">-</button>
+                <span id="zoom-level">100%</span>
+                <button id="zoom-in-button">+</button>
+                <button id="zoom-reset-button">Fit</button>
+            </div>
+            <div class="history-actions">
+                <button id="undo-button">Undo</button>
+                <button id="redo-button">Redo</button>
+            </div>
+            <div class="app-menu">
+                <button id="theme-toggle">Theme</button>
+                <button id="install-pwa-button" style="display: none;">Install</button>
+            </div>
+        </header>
+
+        <!-- Contextual Tool Options -->
+        <div id="contextual-options-bar" class="hidden">
+            <div id="brush-options" class="tool-options-panel hidden">
+                <label for="brush-size">Size:</label>
+                <input type="range" id="brush-size" min="1" max="200" value="30">
+                <span class="slider-value">30</span>
+                <label for="brush-color">Color:</label>
+                <input type="color" id="brush-color" value="#D0BCFF">
+            </div>
+            <div id="text-options" class="tool-options-panel hidden">
+                <label for="font-family">Font:</label>
+                <select id="font-family">
+                    <option>Arial</option>
+                    <option>Verdana</option>
+                    <option>Georgia</option>
+                    <option>Courier New</option>
+                    <option>Times New Roman</option>
+                </select>
+                <label for="font-size">Size:</label>
+                <input type="number" id="font-size" value="40" min="1">
+                <label for="text-color">Color:</label>
+                <input type="color" id="text-color" value="#D0BCFF">
+                <button id="text-bold">B</button>
+                <button id="text-italic">I</button>
+            </div>
+            <div id="shape-options" class="tool-options-panel hidden">
+                <label for="shape-fill">Fill:</label>
+                <input type="color" id="shape-fill" value="#D0BCFF">
+                <label for="shape-stroke">Stroke:</label>
+                <input type="color" id="shape-stroke" value="#FFFFFF">
+                <label for="shape-stroke-width">Width:</label>
+                <input type="range" id="shape-stroke-width" min="0" max="50" value="2">
+                <span class="slider-value">2</span>
+            </div>
+        </div>
+
+        <!-- Left Toolbar -->
+        <aside id="left-toolbar" class="glass-panel">
+            <!-- Tools will be populated here -->
+            <button class="tool-button" data-tool="select" title="Select/Move (V)">
+                <!-- SVG Icon for Select -->
+            </button>
+            <button class="tool-button" data-tool="crop" title="Crop">
+                <!-- SVG Icon for Crop -->
+            </button>
+            <button class="tool-button" data-tool="remove-bg" title="Remove Background">
+                <!-- SVG Icon for Remove BG -->
+            </button>
+            <hr>
+            <button class="tool-button" data-tool="brush" title="Brush (B)">
+                <!-- SVG Icon for Brush -->
+            </button>
+            <button class="tool-button" data-tool="eraser" title="Eraser (E)">
+                <!-- SVG Icon for Eraser -->
+            </button>
+            <hr>
+            <button class="tool-button" data-tool="text" title="Text (T)">
+                <!-- SVG Icon for Text -->
+            </button>
+            <button class="tool-button" data-tool="shapes" title="Shapes (R)">
+                <!-- SVG Icon for Shapes -->
+            </button>
+        </aside>
+
+        <!-- Main Canvas Area -->
+        <main id="canvas-container">
+            <canvas id="main-canvas"></canvas>
+            <div id="drag-drop-overlay" class="hidden">
+                <p>Drop image to open</p>
+            </div>
+            <div id="crop-controls" class="hidden">
+                <button id="apply-crop">Apply</button>
+                <button id="cancel-crop">Cancel</button>
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside id="right-sidebar" class="glass-panel">
+            <div class="accordion-panel">
+                <button class="accordion-header">Adjustments</button>
+                <div class="accordion-content">
+                    <div class="slider-group">
+                        <label for="brightness-slider">Brightness</label>
+                        <input type="range" id="brightness-slider" min="-100" max="100" value="0">
+                        <span class="slider-value">0</span>
+                    </div>
+                    <div class="slider-group">
+                        <label for="contrast-slider">Contrast</label>
+                        <input type="range" id="contrast-slider" min="-100" max="100" value="0">
+                        <span class="slider-value">0</span>
+                    </div>
+                    <div class="slider-group">
+                        <label for="saturation-slider">Saturation</label>
+                        <input type="range" id="saturation-slider" min="-100" max="100" value="0">
+                        <span class="slider-value">0</span>
+                    </div>
+                </div>
+            </div>
+             <div class="accordion-panel">
+                <button class="accordion-header">Presets</button>
+                <div class="accordion-content">
+                    <div id="presets-container" class="presets-grid">
+                        <!-- Preset buttons will be dynamically added here -->
+                    </div>
+                    <button id="save-preset-button" class="full-width-button">Save Current as Preset</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Toasts/Notifications -->
+        <div id="toast-container"></div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="hidden">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Export Dialog -->
+    <div id="export-dialog-overlay" class="hidden">
+        <div id="export-dialog" class="glass-panel">
+            <h2>Export Image</h2>
+            <div class="export-option">
+                <label for="export-format">Format</label>
+                <select id="export-format">
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="webp">WEBP</option>
+                </select>
+            </div>
+            <div class="export-option" id="quality-option">
+                <label for="export-quality">Quality</label>
+                <input type="range" id="export-quality" min="1" max="100" value="90">
+                <span class="slider-value">90</span>
+            </div>
+            <div class="export-option">
+                <label for="export-scale">Scale</label>
+                <select id="export-scale">
+                    <option value="0.5">0.5x</option>
+                    <option value="1">1x (Original)</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+            <div class="export-option">
+                <label>
+                    <input type="checkbox" id="export-transparent">
+                    Include Transparency
+                </label>
+            </div>
+            <div class="dialog-actions">
+                <button id="close-export-dialog">Cancel</button>
+                <button id="confirm-export-button">Export</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Libraries (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"
+        integrity="sha512-C9svggMAsTIhBeBjd3sCtE3IovOQzLUn8erOHL61nTRjlpI1I1I2Sg01hBLJdI0i2e2rI5pMv2rIZUNQk6KxNQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"
+        integrity="sha256-yP0aLIXzT3/cTchf4s09Sg4n0h5K+w2sVfHhON+3ZGY="
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinycolor/1.6.0/tinycolor.min.js"
+        integrity="sha512-AvCfbOQzCVi2ctVWF4m89jLwD/JAn7McfGgIS9XFsoLXAbIDdbm22TBY9vLJs9iD7RRgQUSr3gV3gB1b3/zV+Q=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- App Scripts (ES Modules) -->
+    <script src="filters.js" type="module"></script>
+    <script src="presets.js" type="module"></script>
+    <script src="history.js" type="module"></script>
+    <script src="bg-remover.js" type="module"></script>
+    <script src="app.js" type="module"></script>
+    <script src="pwa.js" type="module"></script>
+
+</body>
+</html>

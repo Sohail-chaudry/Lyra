@@ -1,0 +1,3 @@
+This is a placeholder for the U²Net-p ONNX model.
+Download the actual model file (e.g., from the ONNX Model Zoo or a public repository) and place it here, named 'u2net-p.onnx'.
+The model is typically around 1.7MB.
